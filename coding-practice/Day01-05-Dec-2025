@@ -1,0 +1,65 @@
+---
+-name: Install Nginx on Pathnex Server
+ Hosts: all
+ become: yes
+ 
+ tasks:
+	-name: Install Nginx
+	 ansible.builtin.apt:
+	 name: Nginx
+	 state: present
+=================================
+stages:
+- checkout
+
+	git-checkout:
+		stage: checkout
+		script:
+		- git clone https://github.com/Pathnex/sample-java-app.git
+		- cd sample-java-app
+		- ls -la
+=================================
+pipeline {
+	agent any
+	stages {
+		stage('checkout') {
+			steps {
+			git branch: 'main' ,url: 'https://github.com/Pathnex/sample-java-app.git'
+			}
+		}
+		stage('list files') {
+			steps {
+			sh 'ls -la'
+			}
+		}
+	}
+}
+=================================
+api version: v1
+kind: pod
+metadata:
+	name: pathnex-pod
+spec:
+	containers:
+		-name: web
+		 image: nginx:latest
+		 ports:
+			- containerport: 80
+=================================
+#!/bin/bash
+echo "Date: $(date)"
+echo "Hostname: $(hostname)"
+===============================
+provider "aws" {
+region = "us-east-1"
+}
+
+resource "aws_instance" "PathnexEC2" {
+ ami = "ami-0abcd1234abcd"
+ instance_type = "c5.xlarge"
+
+ tags = {
+  Name= "Pathnex-EC2"
+  }
+}
+
